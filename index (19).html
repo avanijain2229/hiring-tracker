@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hiring Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--line:#e2e5ea;--ink:#1c2230;--mute:#667085;--brand:#2563eb;--brand-d:#1d4ed8;--side:#1a2233;--ok:#15803d;--okbg:#e6f4ea;--warn:#b45309;--warnbg:#fef3c7;--bad:#b91c1c;--badbg:#fde8e8;--info:#1d4ed8;--infobg:#e3edff;--grey:#475467;--greybg:#eef0f3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:216px 1fr;min-height:100vh}
+aside{background:var(--side);color:#c9d1e0;padding:16px 10px;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;color:#fff;font-weight:600;font-size:15px}
+.logo i{width:26px;height:26px;border-radius:6px;background:var(--brand);display:grid;place-items:center;font-style:normal;font-size:13px}
+aside button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;margin:2px 0;border:0;border-radius:6px;background:none;color:inherit;cursor:pointer;text-align:left}
+aside button:hover{background:rgba(255,255,255,.07)}aside button.on{background:rgba(255,255,255,.13);color:#fff}
+aside svg{width:17px;height:17px;flex:none}
+.main{min-width:0}
+header{height:52px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0}header .who{color:var(--mute);font-size:13px;display:flex;gap:12px;align-items:center}
+.page{padding:20px 24px;max-width:1180px}
+.btn{padding:7px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:500}
+.btn:hover{background:var(--greybg)}.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}.btn.pri:hover{background:var(--brand-d)}.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{padding:4px 10px;font-size:13px}.btn.danger{color:var(--bad)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.card>h3{margin:0;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px}.card .b{padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.kpi{padding:14px 16px}.kpi .n{font-size:26px;font-weight:600;line-height:1.1}.kpi .l{color:var(--mute);font-size:12.5px;margin-top:4px}.kpi .s{font-size:12px;color:var(--mute)}
+.cols{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse}th{font-weight:600;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;text-align:left;padding:9px 14px;background:#fafbfc;border-bottom:1px solid var(--line)}
+td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:middle}tr:last-child td{border-bottom:0}
+tr.day td{background:#fafbfc;font-weight:600;font-size:12.5px;color:var(--grey)}
+.tw{overflow-x:auto}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:500;background:var(--greybg);color:var(--grey)}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.info{background:var(--infobg);color:var(--info)}
+select.s{border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:var(--panel);font-size:13px}
+input,select,textarea{border:1px solid #cfd4dc;border-radius:6px;padding:8px 10px;background:var(--panel);width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--infobg);border-color:var(--brand)}
+label{display:block;font-size:12.5px;color:var(--mute);margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.toolbar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}.toolbar input{max-width:280px}.toolbar select{width:auto}
+.bar{height:8px;background:var(--greybg);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--brand)}
+.fr{display:grid;grid-template-columns:90px 1fr 70px;gap:10px;align-items:center;margin:9px 0}
+dialog{border:0;border-radius:10px;padding:0;width:min(560px,94vw);box-shadow:0 12px 40px rgba(16,24,40,.25)}dialog::backdrop{background:rgba(16,24,40,.45)}
+dialog form{padding:20px}dialog h2{margin:0 0 14px;font-size:16px}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.opt{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel);cursor:pointer;text-align:left}.opt b{display:block;font-weight:600}.opt span{color:var(--mute);font-size:12.5px}.opt.on{border-color:var(--brand);background:var(--infobg)}
+.q{border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:10px;background:var(--panel)}
+.q .m{display:flex;gap:6px;margin-bottom:6px}.q .look{color:var(--mute);font-size:12.5px;margin:4px 0 8px}
+.rate{display:flex;gap:6px;margin-top:8px}.rate button{width:40px;height:32px;border:1px solid var(--line);background:var(--panel);border-radius:6px;cursor:pointer}.rate button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.sum{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.sum .n{font-size:28px;font-weight:600}
+details{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:10px 14px;margin:12px 0}summary{cursor:pointer;font-weight:600}details ul{margin:8px 0 0;padding-left:18px;color:var(--grey)}details li{margin:3px 0}
+.empty{padding:36px;text-align:center;color:var(--mute)}
+.login{min-height:100vh;display:grid;place-items:center;padding:16px}.login .card{width:min(380px,100%);padding:28px}.login h2{margin:0 0 4px}.login p{color:var(--mute);margin:0 0 18px}
+.err{color:var(--bad);font-size:13px;margin-top:8px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1c2230;color:#fff;padding:9px 16px;border-radius:6px;font-size:13px;z-index:20}
+[hidden]{display:none!important}
+@media(max-width:860px){.app{grid-template-columns:1fr}aside{position:fixed;bottom:0;top:auto;height:auto;left:0;right:0;z-index:10;display:flex;padding:4px;justify-content:space-around}aside .logo{display:none}aside button{flex-direction:column;gap:2px;font-size:11px;padding:6px;width:auto;align-items:center}.page{padding:14px 12px 80px}header{padding:0 14px}.kpis{grid-template-columns:repeat(2,1fr)}.cols,.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="setup" class="login" hidden><div class="card"><h2>Connect Supabase</h2><p>Open index.html and set SUPABASE_URL and SUPABASE_ANON_KEY at the top of the script.</p></div></div>
+
+<div id="auth" class="login" hidden><form class="card" id="lf"><h2>Hiring Tracker</h2><p>Sign in to continue.</p>
+<label>Email</label><input id="le" type="email" required autocomplete="email"><div style="height:10px"></div>
+<label>Password</label><input id="lp" type="password" required autocomplete="current-password"><div class="err" id="lerr"></div><div style="height:14px"></div>
+<button class="btn pri" style="width:100%">Sign in</button></form></div>
+
+<div class="app" id="app" hidden>
+<aside>
+<div class="logo"><i>H</i>Hiring Tracker</div>
+<button data-p="dash" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Dashboard</button>
+<button data-p="cand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M17 11a3 3 0 1 0 0-6M22 21v-1a5 5 0 0 0-4-5"/></svg>Candidates</button>
+<button data-p="iv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Interview</button>
+</aside>
+<div class="main">
+<header><h1 id="title">Dashboard</h1><div class="who"><span id="me"></span><button class="btn sm" id="out">Sign out</button></div></header>
+<div class="page">
+
+<section id="p-dash"></section>
+
+<section id="p-cand" hidden>
+<div class="toolbar"><input id="q" placeholder="Search name, phone or role"><select id="fdec"><option value="">All decisions</option><option>Pending</option><option>Liked</option><option>Rejected</option><option>Selected</option></select><span style="flex:1"></span><button class="btn pri" id="new">Add candidate</button></div>
+<div class="card tw" id="clist"></div>
+</section>
+
+<section id="p-iv" hidden>
+<div class="card" style="margin-bottom:12px"><h3>Interview setup</h3><div class="b">
+<div class="grid3"><div><label>Role</label><input id="ir" placeholder="e.g. HR Intern"></div><div><label>Internship type</label><select id="iy"><option>Unpaid</option><option>Paid</option></select></div><div><label>Candidate</label><select id="ic"></select></div></div>
+<div style="margin:12px 0 6px"><label style="display:inline-flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="blind" style="width:auto"> Blind mode (show candidate numbers, not names)</label></div>
+<label style="margin-top:12px">Interview type</label><div class="types" id="types"></div>
+<label style="margin-top:12px">Duration</label><div class="types" id="durs" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
+<div style="margin-top:14px"><button class="btn pri" id="go" disabled>Generate scorecard</button></div></div></div>
+<details><summary>Bias checklist</summary><ul>
+<li>Ask every candidate the same questions in the same order.</li>
+<li>Write evidence notes first, then rate. Rate before discussing with others.</li>
+<li>Do not ask about age, marital status, religion, caste, health, family plans or appearance.</li>
+<li>Watch for first-impression, halo and same-college bias. Accent or fluency is not answer quality.</li>
+<li>Score against the rubric, not against other candidates.</li>
+<li>Unpaid roles: keep the scope to learning, set an end date, name a mentor and check the rules in your region.</li></ul></details>
+<div id="out"></div>
+</section>
+</div></div></div>
+
+<dialog id="dlg"><form id="cf" method="dialog"><h2>Add candidate</h2>
+<div class="grid2"><div><label>Name *</label><input id="fn" required></div><div><label>Phone *</label><input id="fp" required inputmode="tel" placeholder="+91 98765 43210"></div></div>
+<div class="grid3" style="margin-top:12px"><div><label>Contacted on</label><input id="fd" type="date"></div><div><label>Role</label><input id="fr"></div><div><label>Pay type</label><select id="fy"><option>Unpaid</option><option>Paid</option></select></div></div>
+<div class="grid2" style="margin-top:12px"><div><label>Call status</label><select id="fc"><option>Pending</option><option>Picked up</option><option>No answer</option></select></div><div><label>CV (PDF, DOC, image)</label><input id="ff" type="file" accept=".pdf,.doc,.docx,image/*"></div></div>
+<div style="margin-top:12px"><label>Notes</label><textarea id="fo" rows="2"></textarea></div>
+<label style="margin-top:12px;display:flex;gap:8px;align-items:flex-start;color:var(--ink)"><input type="checkbox" id="fcons" style="width:auto;margin-top:3px"> The candidate has agreed to us holding their details and CV for recruitment.</label>
+<div class="err" id="ferr"></div>
+<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button type="button" class="btn" id="fx">Cancel</button><button class="btn pri" id="fs">Save</button></div></form></dialog>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL="https://epvegettajfgpxyqmilb.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_6cFT8e7gndU9zuZ9fT_Fbg_wuBLjX7z";
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const toast=m=>{const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600)};
+const fmtDay=d=>new Date(d+"T00:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+const today=()=>new Date().toISOString().slice(0,10);
+const pct=(a,b)=>b?Math.round(a*100/b)+"%":"–";
+let sb,me=null,rows=[],range="30";
+
+if(SUPABASE_URL.startsWith("PASTE")){$("setup").hidden=false}
+else{sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);boot()}
+
+async function boot(){
+ const {data}=await sb.auth.getSession();show(data.session);
+ sb.auth.onAuthStateChange((_e,s)=>show(s));
+}
+async function show(s){
+ me=s?.user||null;$("auth").hidden=!!me;$("app").hidden=!me;
+ if(me){$("me").textContent=me.email;await load()}else rows=[];
+}
+$("lf").onsubmit=async e=>{e.preventDefault();$("lerr").textContent="";const {error}=await sb.auth.signInWithPassword({email:$("le").value.trim(),password:$("lp").value});if(error)$("lerr").textContent=error.message};
+$("out").onclick=()=>sb.auth.signOut();
+async function load(){
+ const {data,error}=await sb.from("candidates").select("*").order("contacted_on",{ascending:false}).order("created_at",{ascending:false});
+ if(error){toast("Could not load candidates: "+error.message);return}
+ rows=data;paint();
+}
+
+/* navigation */
+const titles={dash:"Dashboard",cand:"Candidates",iv:"Interview"};
+document.querySelector("aside").onclick=e=>{const b=e.target.closest("button");if(!b)return;go(b.dataset.p)};
+function go(p){document.querySelectorAll("aside button").forEach(x=>x.classList.toggle("on",x.dataset.p===p));["dash","cand","iv"].forEach(k=>$("p-"+k).hidden=k!==p);$("title").textContent=titles[p];paint()}
+
+/* stats */
+const stat=a=>({reached:a.length,picked:a.filter(x=>x.call_status==="Picked up").length,liked:a.filter(x=>x.decision==="Liked"||x.decision==="Selected").length,rej:a.filter(x=>x.decision==="Rejected").length,sel:a.filter(x=>x.decision==="Selected").length});
+const pillCall=v=>`<span class="pill ${v==="Picked up"?"ok":v==="No answer"?"warn":""}">${esc(v)}</span>`;
+const pillDec=v=>`<span class="pill ${v==="Selected"?"ok":v==="Liked"?"info":v==="Rejected"?"bad":""}">${esc(v)}</span>`;
+
+function paint(){dash();list();ivOptions()}
+function inRange(){if(range==="all")return rows;const c=new Date();c.setDate(c.getDate()-(+range-1));const cut=c.toISOString().slice(0,10);return rows.filter(r=>r.contacted_on>=cut)}
+function dash(){
+ const a=inRange(),s=stat(a),el=$("p-dash");
+ const sel=`<select class="s" id="rg" style="margin-bottom:14px;width:auto">${[["7","Last 7 days"],["30","Last 30 days"],["all","All time"]].map(([v,l])=>`<option value="${v}" ${v===range?"selected":""}>${l}</option>`).join("")}</select>`;
+ if(!rows.length){el.innerHTML=`<div class="card empty">No candidates yet. Add your first one under Candidates.</div>`;return}
+ const k=(n,l,sub)=>`<div class="card kpi"><div class="n">${n}</div><div class="l">${l}</div><div class="s">${sub||"&nbsp;"}</div></div>`;
+ const days=[...new Set(a.map(r=>r.contacted_on))].sort(),mx=Math.max(1,...days.map(d=>a.filter(r=>r.contacted_on===d).length));
+ const chart=days.slice(-14).map(d=>{const t=stat(a.filter(r=>r.contacted_on===d));const h=v=>Math.round(v*110/mx);return`<div style="flex:1;text-align:center;min-width:26px"><div style="height:120px;display:flex;align-items:flex-end;justify-content:center;gap:3px"><div title="Reached ${t.reached}" style="width:10px;height:${h(t.reached)}px;background:var(--brand);border-radius:2px 2px 0 0"></div><div title="Picked up ${t.picked}" style="width:10px;height:${h(t.picked)}px;background:#93b4f5;border-radius:2px 2px 0 0"></div></div><div style="font-size:11px;color:var(--mute);margin-top:4px">${d.slice(8)}/${d.slice(5,7)}</div></div>`}).join("");
+ const fun=[["Reached out",s.reached],["Picked up",s.picked],["Liked",s.liked],["Selected",s.sel]];
+ const grp=(key,lab)=>{const ks=[...new Set(a.map(r=>r[key]||"Not set"))];return`<div class="card tw"><h3>By ${lab}</h3><table><tr><th>${lab}</th><th>Reached</th><th>Pickup</th><th>Liked</th><th>Rejected</th><th>Selected</th></tr>${ks.map(v=>{const t=stat(a.filter(r=>(r[key]||"Not set")===v));return`<tr><td>${esc(v)}</td><td>${t.reached}</td><td>${pct(t.picked,t.reached)}</td><td>${t.liked}</td><td>${t.rej}</td><td>${t.sel}</td></tr>`}).join("")}</table></div>`};
+ el.innerHTML=sel+`<div class="kpis">${k(s.reached,"Reached out")}${k(s.picked,"Picked up",pct(s.picked,s.reached)+" of reached")}${k(s.liked,"Liked",pct(s.liked,s.picked)+" of picked up")}${k(s.rej,"Rejected",pct(s.rej,s.picked)+" of picked up")}${k(s.sel,"Selected",pct(s.sel,s.reached)+" of reached")}</div>
+ <div class="cols"><div class="card"><h3>Daily outreach <span style="font-weight:400;color:var(--mute)">· dark: reached, light: picked up</span></h3><div class="b" style="display:flex;gap:4px;overflow-x:auto">${chart||'<div class="empty" style="width:100%">No data in this range</div>'}</div></div>
+ <div class="card"><h3>Funnel</h3><div class="b">${fun.map(([l,v])=>`<div class="fr"><span>${l}</span><div class="bar"><i style="width:${s.reached?v*100/s.reached:0}%"></i></div><b style="text-align:right">${v}</b></div>`).join("")}</div></div></div>
+ <div class="card tw" style="margin-bottom:16px"><h3>Day by day</h3><table><tr><th>Day</th><th>Reached</th><th>Picked up</th><th>Pickup rate</th><th>Liked</th><th>Rejected</th><th>Selected</th></tr>${[...days].reverse().map(d=>{const t=stat(a.filter(r=>r.contacted_on===d));return`<tr><td>${fmtDay(d)}</td><td>${t.reached}</td><td>${t.picked}</td><td>${pct(t.picked,t.reached)}</td><td>${t.liked}</td><td>${t.rej}</td><td>${t.sel}</td></tr>`}).join("")}</table></div>
+ <div class="cols" style="grid-template-columns:1fr 1fr">${grp("pay_type","pay type")}${grp("role","role")}</div>`;
+ $("rg").onchange=e=>{range=e.target.value;dash()};
+}
+
+/* candidates */
+function list(){
+ const q=$("q").value.trim().toLowerCase(),fd=$("fdec").value;
+ const a=rows.filter(r=>(!fd||r.decision===fd)&&(!q||[r.name,r.phone,r.role].join(" ").toLowerCase().includes(q)));
+ if(!a.length){$("clist").innerHTML=`<div class="empty">${rows.length?"No candidates match.":"No candidates yet."}</div>`;return}
+ let h=`<table><tr><th>Candidate</th><th>Phone</th><th>Pay</th><th>Call</th><th>Decision</th><th>Score</th><th>CV</th><th></th></tr>`,cur="";
+ a.forEach(r=>{if(r.contacted_on!==cur){cur=r.contacted_on;const t=stat(a.filter(x=>x.contacted_on===cur));h+=`<tr class="day"><td colspan="8">${fmtDay(cur)} · ${t.reached} reached, ${t.picked} picked up</td></tr>`}
+ h+=`<tr><td><b>${esc(r.name)}</b><div style="color:var(--mute);font-size:12.5px">${esc(r.role||"No role")}</div></td><td><a href="tel:${esc(r.phone)}" style="color:inherit">${esc(r.phone)}</a></td><td>${esc(r.pay_type)}</td>
+ <td><select class="s" data-id="${r.id}" data-f="call_status">${["Pending","Picked up","No answer"].map(o=>`<option ${o===r.call_status?"selected":""}>${o}</option>`).join("")}</select></td>
+ <td><select class="s" data-id="${r.id}" data-f="decision">${["Pending","Liked","Rejected","Selected"].map(o=>`<option ${o===r.decision?"selected":""}>${o}</option>`).join("")}</select></td>
+ <td>${r.score?`<b>${r.score}</b> <span class="pill ${/Strong|^Hire/.test(r.recommendation)?"ok":r.recommendation==="Hold"?"warn":"bad"}">${esc(r.recommendation)}</span>`:"–"}</td>
+ <td>${r.cv_path?`<button class="btn sm" data-cv="${r.id}">View</button>`:"–"}</td>
+ <td style="white-space:nowrap"><button class="btn sm" data-iv="${r.id}">Interview</button> <button class="btn sm danger" data-del="${r.id}">Delete</button></td></tr>`});
+ $("clist").innerHTML=h+"</table>";
+}
+$("q").oninput=list;$("fdec").onchange=list;
+$("clist").onchange=async e=>{const s=e.target.closest("select");if(!s)return;const {error}=await sb.from("candidates").update({[s.dataset.f]:s.value}).eq("id",s.dataset.id);if(error)toast(error.message);else{rows.find(r=>r.id===s.dataset.id)[s.dataset.f]=s.value;toast("Updated");dash()}};
+$("clist").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.cv){const r=rows.find(x=>x.id===b.dataset.cv);const {data,error}=await sb.storage.from("cvs").createSignedUrl(r.cv_path,300);if(error)toast(error.message);else window.open(data.signedUrl,"_blank","noopener")}
+ if(b.dataset.iv){const r=rows.find(x=>x.id===b.dataset.iv);go("iv");$("ic").value=r.id;$("ir").value=r.role||"";$("iy").value=r.pay_type;chk()}
+ if(b.dataset.del){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Confirm";setTimeout(()=>{b.dataset.sure="";b.textContent="Delete"},3000);return}
+  const r=rows.find(x=>x.id===b.dataset.del);if(r.cv_path)await sb.storage.from("cvs").remove([r.cv_path]);
+  const {error}=await sb.from("candidates").delete().eq("id",r.id);if(error)toast(error.message);else{rows=rows.filter(x=>x.id!==r.id);paint();toast("Candidate and CV deleted")}}};
+$("new").onclick=()=>{$("cf").reset();$("fd").value=today();$("ferr").textContent="";$("dlg").showModal()};
+$("fx").onclick=()=>$("dlg").close();
+$("cf").onsubmit=async e=>{e.preventDefault();
+ const name=$("fn").value.trim(),phone=$("fp").value.trim(),digits=phone.replace(/\D/g,"");
+ if(digits.length<10||digits.length>13){$("ferr").textContent="Enter a valid phone number.";return}
+ if(!$("fcons").checked){$("ferr").textContent="Confirm the candidate’s consent to continue.";return}
+ $("fs").disabled=true;
+ const {data,error}=await sb.from("candidates").insert({contacted_on:$("fd").value||today(),name,phone,role:$("fr").value.trim()||null,pay_type:$("fy").value,call_status:$("fc").value,notes:$("fo").value.trim()||null,consent_given:true}).select().single();
+ if(error){$("ferr").textContent=error.message;$("fs").disabled=false;return}
+ const f=$("ff").files[0];
+ if(f){const path=`${me.id}/${data.id}/${f.name.replace(/[^\w.\-]+/g,"_")}`;const up=await sb.storage.from("cvs").upload(path,f);
+  if(up.error)toast("Saved, but CV upload failed: "+up.error.message);else{await sb.from("candidates").update({cv_path:path,cv_name:f.name}).eq("id",data.id);data.cv_path=path;data.cv_name=f.name}}
+ rows.unshift(data);rows.sort((a,b)=>b.contacted_on.localeCompare(a.contacted_on));$("fs").disabled=false;$("dlg").close();paint();toast("Candidate saved");
+};
+
+/* interview */
+const TYPES=[{id:"screen",n:"Screening",d:"Basics and motivation",pq:3},{id:"beh",n:"Behavioural",d:"Past examples, STAR",pq:7},{id:"sit",n:"Situational",d:"What would you do if…",pq:6},{id:"struct",n:"Structured mix",d:"Behavioural and situational",pq:6},{id:"case",n:"Case or task",d:"Analyse aloud",pq:18},{id:"tech",n:"Role skills",d:"Applied job knowledge",pq:9},{id:"panel",n:"Panel",d:"Several interviewers",pq:7},{id:"final",n:"Final round",d:"Fit and expectations",pq:6}];
+const C={comm:["Communication","Tell me about a time you explained something complex to someone unfamiliar with it. How did you check they understood?","A stakeholder misreads your update on a {role} task and is upset. What do you do?","Explain your approach to a problem in this {role} job in two minutes, as if to a new colleague.","Clear structure, adapts to the listener, checks understanding"],
+team:["Teamwork","Describe a time someone in your team was not contributing. What did you do?","Two team members on your {role} project disagree on priorities. How do you handle it?","Plan how four people would split a one-week {role} project.","Own contribution, respect for others, conflict handled directly"],
+prob:["Problem solving","Tell me about a hard problem you solved with limited information. What was your process?","You find a major error in your work just before a deadline as a {role}. What are your next steps?","You get a messy real-world problem in a {role} job. Break it down for me.","Structured thinking, clarifying questions, weighs options"],
+own:["Ownership","Give an example of taking responsibility for something that was not strictly your job.","You are halfway through a {role} task and the goal changes. What do you do?","Describe the first 30 days you would plan to own this {role} position.","Initiative, follow-through, admits mistakes"],
+adapt:["Adaptability","Tell me about a time plans changed suddenly. How did you respond?","A new priority from your manager conflicts with your current {role} work. What do you do?","A key assumption in your plan turns out wrong midway. Revise the plan.","Stays calm, reprioritises, learns quickly"],
+learn:["Learning agility","Tell me about a skill you taught yourself recently and how you used it.","You must use a tool you have never used in this {role} job. How do you get productive fast?","Teach me one concept relevant to a {role} role in three minutes.","Curious, has a method, applies learning to real output"],
+cust:["Customer focus","Describe a time you handled a difficult customer or client. What was the outcome?","A client asks for something outside your {role} scope and will not accept no. What do you do?","Plan how to win back a dissatisfied client in a {role} context.","Empathy, listens first, workable solution"],
+ana:["Analytical thinking","Tell me about a time you used data to make or change a decision.","Your numbers for a {role} report look unusually good. What do you check before sharing?","Given a small scenario in a {role} context, what would you measure and conclude?","Uses evidence, checks assumptions, clear conclusion"],
+stake:["Stakeholder handling","Tell me about a time you influenced someone senior who disagreed with you.","A hiring manager and a candidate both push for a quick decision as a {role}, but the process is incomplete. What do you do?","Map the stakeholders for a major {role} initiative and how you would update each.","Respectful pushback, uses facts, builds trust"],
+time:["Prioritising","Describe a time you had too many tasks and too little time. How did you choose?","It is Monday and you have five urgent {role} tasks. Plan the week.","Build a one-day schedule for a busy {role}. Explain your trade-offs.","Clear priority criteria, realistic plan, flags delays"],
+tech:["Role knowledge","Walk me through a project where you used core {role} skills. What was your exact part?","A routine {role} process fails in front of a client. What do you do and who do you inform?","Do a core task of a {role} step by step and explain each choice.","Correct fundamentals, depth beyond definitions, honest about gaps"],
+lead:["Leadership","Tell me about a time you led others without formal authority.","A strong team member keeps missing deadlines. How do you address it as a {role}?","Plan goals and check-ins for a new team under you.","Sets direction, gives feedback, develops others"]};
+const FAM=[["hr|recruit|talent|people|human",["comm","stake","ana","prob","own","learn"]],["sales|business development|relationship",["comm","cust","own","adapt","ana","time"]],["develop|engineer|software|data|analyst|tech|program",["tech","prob","team","learn","own","comm"]],["market|content|brand|social|media",["ana","comm","prob","learn","team","adapt"]],["support|service|customer|front",["cust","comm","adapt","prob","time","team"]],["operation|supply|logistic|finance|account|audit",["ana","time","own","prob","stake","team"]]];
+const PAY={Unpaid:[["How many hours a week can you commit, and what else is on your plate in the coming months (classes, exams, other work)?","Realistic hours, honest about limits, a plan for clashes"],["This internship is unpaid. What do you want out of it, and how will you know it was worth your time?","Clear learning goals, specific skills, not only a certificate"]],Paid:[["This role pays a stipend and has defined deliverables. How do you handle being accountable for targets?","Comfort with accountability, an example of meeting a deadline"],["What stipend do you expect, and what does it depend on?","Researched, flexible, ties pay to scope and outcomes"]]};
+let iv={type:null,dur:null,list:[],r:{},n:{},w:{}};
+TYPES.forEach(t=>{const b=document.createElement("button");b.type="button";b.className="opt";b.innerHTML=`<b>${t.n}</b><span>${t.d}</span>`;b.onclick=()=>{iv.type=t;[...$("types").children].forEach(x=>x.classList.toggle("on",x===b));chk()};$("types").appendChild(b)});
+[15,30,45,60,90].forEach(m=>{const b=document.createElement("button");b.type="button";b.className="opt";b.innerHTML=`<b>${m} min</b>`;b.onclick=()=>{iv.dur=m;[...$("durs").children].forEach(x=>x.classList.toggle("on",x===b));chk()};$("durs").appendChild(b)});
+$("ir").oninput=chk;$("blind").onchange=ivOptions;
+function chk(){$("go").disabled=!($("ir").value.trim()&&iv.type&&iv.dur)}
+function ivOptions(){const cur=$("ic").value;$("ic").innerHTML=`<option value="">No candidate linked</option>`+rows.map((r,i)=>`<option value="${r.id}">${esc($("blind").checked?"Candidate #"+(rows.length-i):r.name)} · ${esc(r.contacted_on)}</option>`).join("");$("ic").value=cur}
+$("go").onclick=()=>{
+ const role=$("ir").value.trim(),t=iv.type,dur=iv.dur,pay=$("iy").value;
+ let keys=["comm","team","prob","own","adapt","learn"];for(const[k,v]of FAM)if(new RegExp(k).test(role.toLowerCase())){keys=[...v];break}
+ if(/manager|lead|head|senior|director/i.test(role)&&!keys.includes("lead"))keys.splice(2,0,"lead");
+ const n=Math.max(3,Math.floor(dur*.8/t.pq)),items=[],R=s=>s.replace(/\{role\}/g,role);
+ if(t.id==="screen")items.push({tag:"Motivation",q:`Walk me through your background and why you want this ${role} internship.`,l:"Relevant story, genuine interest, knows the role",min:4},{tag:"Availability",q:"What are your start date, weekly availability and location?",l:"Specific, matches what the role needs",min:2});
+ if(t.id==="final")items.push({tag:"Fit",q:`What kind of team and manager helps you do your best work as a ${role}?`,l:"Self-awareness, realistic expectations",min:5});
+ keys.forEach((k,i)=>{const [name,b,s,c,l]=C[k];const q=t.id==="screen"?"In two minutes: "+b.replace(/^Tell me about/,"briefly describe").replace(/^Describe/,"briefly describe").replace(/^Give an example of/,"briefly give an example of").replace(/^Walk me through/,"briefly walk me through"):["beh","panel"].includes(t.id)?b:t.id==="sit"?s:["struct","final"].includes(t.id)?(i%2?s:b):(t.id==="tech"&&k!=="tech"?s:c);items.push({tag:name,q:R(q),l,min:t.pq})});
+ const extras=PAY[pay].slice(0,n>=5?2:1).map(([q,l])=>({tag:pay+" commitment",q,l,min:t.id==="screen"?2:4}));
+ iv.list=[...items.slice(0,Math.max(1,n-extras.length)),...extras];iv.r={};iv.n={};iv.w={};iv.list.forEach(x=>iv.w[x.tag]=2);iv.meta={role,t,dur,pay};drawIv();
+};
+function drawIv(){
+ const {role,t,dur,pay}=iv.meta,tags=[...new Set(iv.list.map(x=>x.tag))],used=iv.list.reduce((a,x)=>a+x.min,0);
+ let h=`<div class="card" style="margin-bottom:12px"><h3>${esc(role)} · ${esc(pay)} · ${esc(t.n)} · ${dur} min</h3><div class="b"><div style="color:var(--mute);margin-bottom:10px">${iv.list.length} questions, about ${used} min. Keep ${Math.max(5,dur-used)} min for the introduction and the candidate’s questions.</div>
+ <label>Competency weights</label><div class="grid3">${tags.map(g=>`<div><label style="color:var(--ink)">${esc(g)}</label><select class="s" data-w="${esc(g)}" style="width:100%"><option value="1">Low</option><option value="2" selected>Normal</option><option value="3">High</option></select></div>`).join("")}</div></div></div>`;
+ iv.list.forEach((x,i)=>{h+=`<div class="q"><div class="m"><span class="pill">${i+1}</span><span class="pill info">${esc(x.tag)}</span><span class="pill">~${x.min} min</span></div><div>${esc(x.q)}</div><div class="look">Listen for: ${esc(x.l)}</div><textarea rows="2" data-n="${i}" placeholder="Evidence notes: what the candidate said or did"></textarea><div class="rate" data-i="${i}">${[1,2,3,4,5].map(v=>`<button type="button" data-v="${v}">${v}</button>`).join("")}</div></div>`});
+ h+=`<div class="card" style="margin-bottom:12px"><h3>Result</h3><div class="b"><div class="sum"><div class="n" id="avg">–</div><span id="rec"></span><span style="flex:1"></span><button class="btn pri" id="sv">Save to candidate</button></div><div id="bc" style="color:var(--mute);font-size:12.5px;margin-top:8px"></div></div></div>
+ <div class="card tw"><h3>Rating rubric</h3><table><tr><th style="width:70px">Score</th><th>What the answer looks like</th></tr><tr><td>1</td><td>No relevant example, off topic, or cannot explain own role</td></tr><tr><td>2</td><td>Vague or generic, “we” only, no clear action or result</td></tr><tr><td>3</td><td>Relevant example with some detail, partial structure, limited results</td></tr><tr><td>4</td><td>Clear Situation, Task, Action, Result; specific actions; measurable result</td></tr><tr><td>5</td><td>Everything in 4, plus reflection and a clear link to this role</td></tr></table></div>
+ <p style="color:var(--mute);font-size:12.5px">Bands: 4.2+ strong hire · 3.4 to 4.19 hire · 2.6 to 3.39 hold · below 2.6 no hire. Use the score as input to a decision, not the decision.</p>`;
+ $("out").innerHTML=h;
+}
+let last=null;
+$("out").onclick=e=>{const b=e.target.closest(".rate button");if(b){const r=b.parentNode;iv.r[r.dataset.i]=+b.dataset.v;[...r.children].forEach(x=>x.classList.toggle("on",x===b));calc()}if(e.target.id==="sv")saveScore()};
+$("out").onchange=e=>{if(e.target.dataset.w){iv.w[e.target.dataset.w]=+e.target.value;calc()}};
+$("out").oninput=e=>{if(e.target.dataset.n)iv.n[e.target.dataset.n]=e.target.value};
+function calc(){
+ const by={};Object.entries(iv.r).forEach(([i,v])=>{const g=iv.list[i].tag;(by[g]=by[g]||[]).push(v)});const gs=Object.keys(by);if(!gs.length)return;
+ let sw=0,sv=0;gs.forEach(g=>{sw+=iv.w[g];sv+=iv.w[g]*by[g].reduce((x,y)=>x+y,0)/by[g].length});
+ const avg=sv/sw,rec=avg>=4.2?"Strong hire":avg>=3.4?"Hire":avg>=2.6?"Hold":"No hire",d=Object.keys(iv.r).length;
+ last={avg:+avg.toFixed(2),rec};$("avg").textContent=avg.toFixed(2)+" / 5";
+ $("rec").innerHTML=`<span class="pill ${/Hire/.test(rec)?"ok":rec==="Hold"?"warn":"bad"}">${rec}</span>${d<iv.list.length?` <span style="color:var(--mute)">${d} of ${iv.list.length} rated</span>`:""}`;
+ $("bc").textContent=gs.map(g=>`${g}: ${(by[g].reduce((x,y)=>x+y,0)/by[g].length).toFixed(1)} (weight ${iv.w[g]})`).join("  ·  ");
+}
+async function saveScore(){
+ const id=$("ic").value;if(!last)return toast("Rate at least one question first");if(!id)return toast("Link a candidate in the setup first");
+ const {error}=await sb.from("interviews").insert({candidate_id:id,interview_type:iv.meta.t.n,duration_min:iv.meta.dur,weights:iv.w,ratings:iv.r,evidence_notes:iv.n,weighted_score:last.avg});
+ if(error)return toast(error.message);
+ const patch={score:last.avg,recommendation:last.rec};const r=rows.find(x=>x.id===id);if(r.call_status==="Pending")patch.call_status="Picked up";
+ const u=await sb.from("candidates").update(patch).eq("id",id);if(u.error)return toast(u.error.message);Object.assign(r,patch);paint();toast("Score saved");
+}
+</script>
+</body>
+</html>
